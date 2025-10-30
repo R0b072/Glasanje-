@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glasanje - SportBC Forum</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 24px;
+        }
+
+        .question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .question p {
+            color: #555;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .options {
+            margin-bottom: 30px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover:not(.disabled) {
+            background: #e9ecef;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+        }
+
+        .option.disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .option input[type="radio"] {
+            margin-right: 15px;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+        }
+
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 16px;
+        }
+
+        .option.disabled label {
+            cursor: default;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s ease;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results {
+            margin-top: 30px;
+        }
+
+        .results.show {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .result-item {
+            margin-bottom: 20px;
+        }
+
+        .result-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .result-bar {
+            background: #e9ecef;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .result-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            border-radius: 15px;
+            transition: width 1s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .total-votes {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Glasanje</h1>
+        
+        <div class="question">
+            <p><strong>Da li će SeadT pronaći SportBC forum do kraja novembra mjeseca?</strong></p>
+        </div>
+
+        <div id="statusMessage"></div>
+
+        <div class="options">
+            <div class="option" onclick="selectOption(this, 'A')">
+                <input type="radio" name="vote" id="optionA" value="A">
+                <label for="optionA"><strong>A:</strong> Hoće i puno ranije</label>
+            </div>
+
+            <div class="option" onclick="selectOption(this, 'B')">
+                <input type="radio" name="vote" id="optionB" value="B">
+                <label for="optionB"><strong>B:</strong> Hoće ako mu neko pokaže put do SportBC foruma</label>
+            </div>
+
+            <div class="option" onclick="selectOption(this, 'C')">
+                <input type="radio" name="vote" id="optionC" value="C">
+                <label for="optionC"><strong>C:</strong> Neće, on misli samo da forum SportSport postoji</label>
+            </div>
+        </div>
+
+        <button onclick="submitVote()" id="voteButton">Glasaj</button>
+
+        <div class="results" id="results">
+            <h2 style="text-align: center; margin-bottom: 20px; color: #333;">Rezultati glasanja</h2>
+            
+            <div class="result-item">
+                <div class="result-label">
+                    <span>A: Hoće i puno ranije</span>
+                    <span id="percentA">0%</span>
+                </div>
+                <div class="result-bar">
+                    <div class="result-fill" id="barA" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">
+                    <span>B: Hoće ako mu neko pokaže put</span>
+                    <span id="percentB">0%</span>
+                </div>
+                <div class="result-bar">
+                    <div class="result-fill" id="barB" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="result-item">
+                <div class="result-label">
+                    <span>C: Neće, misli da postoji samo SportSport</span>
+                    <span id="percentC">0%</span>
+                </div>
+                <div class="result-bar">
+                    <div class="result-fill" id="barC" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="total-votes">
+                Ukupno glasova: <strong id="totalVotes">0</strong>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Učitaj glasove i status glasanja iz storage-a
+        let votes = {A: 0, B: 0, C: 0};
+        let hasVoted = false;
+
+        async function loadData() {
+            try {
+                // Učitaj glasove
+                const votesResult = await window.storage.get('sportbc-votes', true);
+                if (votesResult) {
+                    votes = JSON.parse(votesResult.value);
+                }
+
+                // Provjeri da li je korisnik već glasao
+                const userVoteResult = await window.storage.get('sportbc-user-voted');
+                if (userVoteResult) {
+                    hasVoted = true;
+                    disableVoting();
+                    showStatusMessage('Već ste glasali!');
+                }
+
+                // Prikaži rezultate
+                updateResults();
+            } catch (error) {
+                console.log('Učitavanje podataka:', error);
+            }
+        }
+
+        function selectOption(element, value) {
+            if (hasVoted) return;
+            
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            element.classList.add('selected');
+            document.getElementById('option' + value).checked = true;
+        }
+
+        async function submitVote() {
+            if (hasVoted) {
+                alert('Već ste glasali!');
+                return;
+            }
+
+            const selected = document.querySelector('input[name="vote"]:checked');
+            
+            if (!selected) {
+                alert('Molimo odaberite jednu opciju!');
+                return;
+            }
+
+            try {
+                // Povećaj broj glasova
+                votes[selected.value]++;
+                
+                // Sačuvaj glasove
+                await window.storage.set('sportbc-votes', JSON.stringify(votes), true);
+                
+                // Označi da je korisnik glasao
+                await window.storage.set('sportbc-user-voted', 'true');
+                
+                hasVoted = true;
+                disableVoting();
+                showStatusMessage('Hvala na glasanju!');
+                updateResults();
+            } catch (error) {
+                alert('Greška pri čuvanju glasa. Pokušajte ponovo.');
+                console.error('Storage error:', error);
+            }
+        }
+
+        function disableVoting() {
+            document.getElementById('voteButton').textContent = 'Hvala na glasanju!';
+            document.getElementById('voteButton').disabled = true;
+
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.add('disabled');
+                opt.onclick = null;
+            });
+        }
+
+        function showStatusMessage(message) {
+            const statusDiv = document.getElementById('statusMessage');
+            statusDiv.className = 'status-message';
+            statusDiv.textContent = message;
+        }
+
+        function updateResults() {
+            const total = votes.A + votes.B + votes.C;
+            
+            const percentA = total > 0 ? Math.round((votes.A / total) * 100) : 0;
+            const percentB = total > 0 ? Math.round((votes.B / total) * 100) : 0;
+            const percentC = total > 0 ? Math.round((votes.C / total) * 100) : 0;
+
+            document.getElementById('percentA').textContent = percentA + '%';
+            document.getElementById('percentB').textContent = percentB + '%';
+            document.getElementById('percentC').textContent = percentC + '%';
+
+            setTimeout(() => {
+                document.getElementById('barA').style.width = percentA + '%';
+                document.getElementById('barB').style.width = percentB + '%';
+                document.getElementById('barC').style.width = percentC + '%';
+            }, 100);
+
+            document.getElementById('totalVotes').textContent = total;
+            document.getElementById('results').classList.add('show');
+        }
+
+        // Učitaj podatke kada se stranica učita
+        loadData();
+    </script>
+</body>
+</html>
